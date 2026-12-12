@@ -1,8 +1,8 @@
 module github.com/forgeplex/commerce-contracts/go
 
-go 1.27.4
+go 1.27.5
 
-require github.com/forgeplex/appkit v0.22.1
+require github.com/forgeplex/appkit v0.22.3
 
 require (
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
