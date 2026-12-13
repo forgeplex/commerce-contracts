@@ -1,5 +1,6 @@
 # 合约生成：contract.yaml / codes.yaml 是事实源，生成物不得手改。
-APPKIT ?= GOWORK=off go run github.com/forgeplex/appkit/cmd/appkit@v0.23.0
+APPKIT_VERSION := $(shell GOWORK=off go list -mod=readonly -m -f '{{.Version}}' github.com/forgeplex/appkit)
+APPKIT := GOWORK=off go run github.com/forgeplex/appkit/cmd/appkit@$(APPKIT_VERSION)
 
 .PHONY: generate generate-check build
 generate:
