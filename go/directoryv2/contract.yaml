@@ -1,0 +1,47 @@
+version: 2
+package: directoryv2
+system: account
+types:
+- name: Merchant
+  fields:
+  - {name: merchant_id, type: string}
+  - {name: organization_id, type: string}
+  - {name: name, type: string}
+- name: Binding
+  fields:
+  - {name: merchant_id, type: string}
+  - {name: subject, type: string}
+  - {name: name, type: string}
+  - {name: role, type: string}
+methods:
+- name: BootstrapDirectory
+  path: /v2/directory/bootstrap
+  doc: Provision configured identities before serving requests, preserving disabled grants.
+  kind: unary
+  idempotent: true
+  request:
+  - {name: merchants, type: "[]Merchant"}
+  - {name: bindings, type: "[]Binding"}
+  response:
+  - {name: configured, type: bool}
+- name: LoginMerchants
+  path: /v2/directory/login
+  doc: Resolve active memberships for a verified subject before choosing a tenant.
+  kind: unary
+  idempotent: true
+  request:
+  - {name: subject, type: string, required: true}
+  response:
+  - {name: merchants, type: "[]Merchant"}
+- name: CheckMembership
+  path: /v2/directory/check
+  doc: Recheck a signed session or delegated workspace on each request.
+  kind: unary
+  idempotent: true
+  request:
+  - {name: subject, type: string, required: true}
+  - {name: merchant_id, type: string, required: true}
+  - {name: role, type: string, required: true}
+  response:
+  - {name: allowed, type: bool}
+  - {name: permissions, type: "[]string"}

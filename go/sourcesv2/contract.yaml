@@ -1,0 +1,24 @@
+version: 2
+package: sourcesv2
+system: commerce
+types:
+- name: Signal
+  fields:
+  - {name: id, type: string}
+  - {name: kind, type: string}
+  - {name: connection_id, type: string}
+  - {name: target_id, type: string}
+  - {name: operation_id, type: string}
+  - {name: stream, type: string}
+  - {name: action, type: string}
+  - {name: reason, type: string}
+methods:
+- name: ActiveSources
+  path: /v2/workspace/sources
+  kind: unary
+  idempotent: true
+  doc: Current actionable exceptions for the trusted workspace.
+  request:
+  - {name: source_id, type: string}
+  response:
+  - {name: sources, type: "[]Signal"}
