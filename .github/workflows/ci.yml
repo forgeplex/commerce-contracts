@@ -9,7 +9,14 @@ permissions:
 
 jobs:
   ci:
-    runs-on: ubuntu-latest
+    # Only main and same-repository member branches use the organization runner.
+    # Keep forks and automation without a member association on GitHub-hosted Linux.
+    runs-on: >-
+      ${{ (github.repository == 'forgeplex/commerce-contracts' &&
+           (github.event_name == 'push' ||
+            (github.event.pull_request.head.repo.full_name == github.repository &&
+             contains(fromJSON('["MEMBER","OWNER"]'), github.event.pull_request.author_association))))
+          && 'arc-forgeplex-runner' || 'ubuntu-latest' }}
     timeout-minutes: 15
     defaults:
       run:
