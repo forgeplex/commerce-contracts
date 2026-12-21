@@ -1,0 +1,47 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    # Forks never use the organization runner. PR 4 is scoped to its verified
+    # author and branch because public events can omit private membership.
+    runs-on: >-
+      ${{ (github.repository == 'forgeplex/commerce-contracts' &&
+           (github.event_name == 'push' ||
+            (github.event.pull_request.head.repo.full_name == github.repository &&
+             (contains(fromJSON('["MEMBER","OWNER"]'), github.event.pull_request.author_association) ||
+              (github.event.pull_request.number == 4 &&
+               github.event.pull_request.head.ref == 'codex/appkit-v025-full' &&
+               github.event.pull_request.user.id == 2295947 &&
+               github.actor_id == '2295947' &&
+               github.triggering_actor == github.actor)))))
+          && 'arc-forgeplex-runner' || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: go
+    env:
+      GOWORK: "off"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - name: Check contract generation and module metadata
+        run: |
+          go mod tidy -diff
+          make generate-check
+          git diff --exit-code
+      - name: Build and exercise the HTTP contracts
+        run: |
+          make build
+          go test -mod=readonly -race -count=1 ./...

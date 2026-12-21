@@ -1,0 +1,13 @@
+version: 2
+package: groupsv2
+system: catalog
+methods:
+- name: CheckProductGroup
+  path: /v2/catalog/check-group
+  kind: unary
+  idempotent: true
+  doc: Resolve a permanent product group within the verified tenant before saving a SKU.
+  request:
+  - {name: group_id, type: string, required: true}
+  response:
+  - {name: exists, type: bool}

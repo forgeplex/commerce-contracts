@@ -4,26 +4,21 @@ package catalogv1
 
 import (
 	"encoding/json"
+	"github.com/forgeplex/appkit/contract/wire"
 	"net/http"
 
 	"github.com/forgeplex/appkit/apperr"
 	"github.com/forgeplex/appkit/callctx"
 )
 
-// NewHTTPHandler 把 Service 暴露为 HTTP：每方法一条 POST 路由，请求体
-// JSON decode，错误经 apperr.WriteProblem，成功 200 JSON。与 client.gen.go
-// 由同一份 contract.yaml 生成，编解码约定只有一份。装配形态：
-//
-//	reg.MountInternalService("/", catalogv1.NewHTTPHandler(catalogv1.WrapService(impl, 0)))
-//
-// 生产必须配置严格 App 服务认证链并分类挂载；本 handler 只做编解码，
-// 不验凭证。裸 handler 的 unsigned tenant/caller 头不构成授权。
+// NewHTTPHandler decodes published method requests. Generated domain modules mount only
+// methods marked internalRPC. The host authenticates service identities before dispatch.
 func NewHTTPHandler(svc Service) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /get-listing", func(w http.ResponseWriter, r *http.Request) {
 		var req GetListingRequest
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			apperr.WriteProblem(w, apperr.InvalidArgument("请求体不是合法 JSON"))
+		if err := wire.ReadUnary(r.Body, &req); err != nil {
+			apperr.WriteProblem(w, err)
 			return
 		}
 		reply, err := svc.GetListing(r.Context(), req)
