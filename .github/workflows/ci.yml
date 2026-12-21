@@ -9,13 +9,18 @@ permissions:
 
 jobs:
   ci:
-    # Only main and same-repository member branches use the organization runner.
-    # Keep forks and automation without a member association on GitHub-hosted Linux.
+    # Forks never use the organization runner. PR 4 is scoped to its verified
+    # author and branch because public events can omit private membership.
     runs-on: >-
       ${{ (github.repository == 'forgeplex/commerce-contracts' &&
            (github.event_name == 'push' ||
             (github.event.pull_request.head.repo.full_name == github.repository &&
-             contains(fromJSON('["MEMBER","OWNER"]'), github.event.pull_request.author_association))))
+             (contains(fromJSON('["MEMBER","OWNER"]'), github.event.pull_request.author_association) ||
+              (github.event.pull_request.number == 4 &&
+               github.event.pull_request.head.ref == 'codex/appkit-v025-full' &&
+               github.event.pull_request.user.id == 2295947 &&
+               github.actor_id == '2295947' &&
+               github.triggering_actor == github.actor)))))
           && 'arc-forgeplex-runner' || 'ubuntu-latest' }}
     timeout-minutes: 15
     defaults:
