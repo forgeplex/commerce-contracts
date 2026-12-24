@@ -54,6 +54,7 @@ components:
     ActiveSourcesRequestV2:
       type: object
       description: "ActiveSources V2 request DTO."
+      additionalProperties: false
       properties:
         "source_id":
           type: string
@@ -62,7 +63,7 @@ components:
       description: "ActiveSources V2 response DTO."
       properties:
         "sources":
-          type: array
+          type: [array, "null"]
           items:
             $ref: "#/components/schemas/SignalV2"
     Problem:

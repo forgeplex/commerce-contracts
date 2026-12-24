@@ -35,6 +35,7 @@ components:
     CheckProductGroupRequestV2:
       type: object
       description: "CheckProductGroup V2 request DTO."
+      additionalProperties: false
       properties:
         "group_id":
           type: string

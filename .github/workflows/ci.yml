@@ -9,15 +9,15 @@ permissions:
 
 jobs:
   ci:
-    # Forks never use the organization runner. PR 8 is scoped to its verified
+    # Forks never use the organization runner. PR 9 is scoped to its verified
     # author and branch because public events can omit private membership.
     runs-on: >-
       ${{ (github.repository == 'forgeplex/commerce-contracts' &&
            (github.event_name == 'push' ||
             (github.event.pull_request.head.repo.full_name == github.repository &&
              (contains(fromJSON('["MEMBER","OWNER"]'), github.event.pull_request.author_association) ||
-              (github.event.pull_request.number == 8 &&
-               github.event.pull_request.head.ref == 'codex/appkit-02511' &&
+              (github.event.pull_request.number == 9 &&
+               github.event.pull_request.head.ref == 'codex/appkit-02512' &&
                github.event.pull_request.user.id == 2295947 &&
                github.actor_id == '2295947' &&
                github.triggering_actor == github.actor)))))
