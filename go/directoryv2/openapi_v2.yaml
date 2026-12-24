@@ -84,6 +84,7 @@ components:
   schemas:
     MerchantV2:
       type: object
+      additionalProperties: false
       properties:
         "merchant_id":
           type: string
@@ -93,6 +94,7 @@ components:
           type: string
     BindingV2:
       type: object
+      additionalProperties: false
       properties:
         "merchant_id":
           type: string
@@ -105,6 +107,7 @@ components:
     BootstrapDirectoryRequestV2:
       type: object
       description: "BootstrapDirectory V2 request DTO."
+      additionalProperties: false
       properties:
         "merchants":
           type: array
@@ -123,6 +126,7 @@ components:
     LoginMerchantsRequestV2:
       type: object
       description: "LoginMerchants V2 request DTO."
+      additionalProperties: false
       properties:
         "subject":
           type: string
@@ -133,12 +137,13 @@ components:
       description: "LoginMerchants V2 response DTO."
       properties:
         "merchants":
-          type: array
+          type: [array, "null"]
           items:
             $ref: "#/components/schemas/MerchantV2"
     CheckMembershipRequestV2:
       type: object
       description: "CheckMembership V2 request DTO."
+      additionalProperties: false
       properties:
         "subject":
           type: string
@@ -157,7 +162,7 @@ components:
         "allowed":
           type: boolean
         "permissions":
-          type: array
+          type: [array, "null"]
           items:
             type: string
     Problem:
